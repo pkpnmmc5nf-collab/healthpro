@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HealthPro — Sog'liq Markazi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: #050d1a;
+  --bg2: #0d1f35;
+  --card: #0f2540;
+  --card2: #152e4d;
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --gold: #f59e0b;
+  --green: #10b981;
+  --red: #ef4444;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --border: rgba(0,212,255,0.15);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 80px;
+  overflow-x: hidden;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #050d1a 0%, #0d1f35 50%, #050d1a 100%);
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -50px; right: -50px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,212,255,0.1) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.header-top { display: flex; justify-content: space-between; align-items: center; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.logo-text { font-size: 20px; font-weight: 800; color: var(--text); }
+.logo-text span { color: var(--accent); }
+.lang-toggle {
+  display: flex; gap: 4px;
+  background: var(--card); border-radius: 20px; padding: 3px;
+}
+.lang-btn {
+  padding: 4px 12px; border-radius: 16px; border: none;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s;
+  background: transparent; color: var(--text2);
+}
+.lang-btn.active { background: var(--accent); color: #000; }
+
+.header-sub { font-size: 12px; color: var(--text2); margin-top: 6px; }
+
+/* PREMIUM BADGE */
+.premium-bar {
+  background: linear-gradient(135deg, #1a0a00, #2d1500);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 12px 14px 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.premium-bar-text { font-size: 12px; color: var(--gold); font-weight: 600; }
+.premium-bar-btn {
+  background: var(--gold); color: #000;
+  border: none; border-radius: 8px;
+  padding: 5px 12px; font-size: 11px; font-weight: 800;
+  cursor: pointer;
+}
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(5,13,26,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex; z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 8px 4px 6px; border: none; background: none; cursor: pointer;
+  font-size: 9px; color: var(--text2); font-weight: 600; gap: 3px;
+  transition: color 0.2s;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-icon { font-size: 20px; line-height: 1; }
+
+/* CONTENT */
+.content { padding: 14px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* SECTION TITLE */
+.section-title {
+  font-size: 18px; font-weight: 800; color: var(--text);
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title span { color: var(--accent); }
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.locked { position: relative; }
+.lock-overlay {
+  position: absolute; inset: 0;
+  background: rgba(5,13,26,0.85);
+  border-radius: 16px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px; z-index: 10;
+}
+.lock-icon { font-size: 32px; }
+.lock-text { font-size: 13px; color: var(--gold); font-weight: 700; text-align: center; }
+.lock-btn {
+  background: linear-gradient(135deg, var(--gold), #d97706);
+  color: #000; border: none; border-radius: 10px;
+  padding: 8px 20px; font-size: 13px; font-weight: 800;
+  cursor: pointer; margin-top: 4px;
+}
+
+/* INPUTS */
+.input-group { margin-bottom: 12px; }
+.input-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 600; }
+.input-field {
+  width: 100%; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; color: var(--text);
+  font-size: 15px; outline: none;
+  transition: border-color 0.2s;
+}
+.input-field:focus { border-color: var(--accent); }
+.select-field {
+  width: 100%; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; color: var(--text);
+  font-size: 15px; outline: none; appearance: none;
+}
+
+/* BUTTONS */
+.btn-primary {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--accent), #0099bb);
+  color: #000; border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 800; cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-primary:active { opacity: 0.8; }
+.btn-gold {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--gold), #d97706);
+  color: #000; border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 800; cursor: pointer;
+}
+
+/* RESULT BOX */
+.result-box {
+  background: var(--bg2); border-radius: 12px;
+  padding: 16px; margin-top: 12px;
+  border: 1px solid var(--border);
+  display: none;
+}
+.result-box.show { display: block; }
+.result-main { font-size: 36px; font-weight: 900; color: var(--accent); text-align: center; }
+.result-label { font-size: 13px; color: var(--text2); text-align: center; margin-top: 4px; }
+.result-status {
+  text-align: center; font-size: 14px; font-weight: 700;
+  margin-top: 8px; padding: 6px 16px; border-radius: 20px;
+  display: inline-block; width: 100%;
+}
+
+/* GRID */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.stat-box {
+  background: var(--bg2); border-radius: 12px;
+  padding: 12px; text-align: center;
+  border: 1px solid var(--border);
+}
+.stat-val { font-size: 20px; font-weight: 800; }
+.stat-lbl { font-size: 10px; color: var(--text2); margin-top: 2px; }
+
+/* TAB SELECTOR */
+.tab-row {
+  display: flex; gap: 6px; margin-bottom: 14px;
+  overflow-x: auto; padding-bottom: 4px;
+}
+.tab-item {
+  padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border);
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  white-space: nowrap; color: var(--text2); background: var(--card);
+  transition: all 0.2s;
+}
+.tab-item.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* SUPPLEMENT CARD */
+.supp-card {
+  background: var(--card2); border-radius: 14px;
+  border: 1px solid var(--border); margin-bottom: 10px;
+  overflow: hidden;
+}
+.supp-header {
+  padding: 13px 14px; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+}
+.supp-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.supp-info { flex: 1; }
+.supp-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.supp-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.supp-arrow { color: var(--text2); font-size: 12px; }
+.supp-detail { padding: 0 14px 14px; display: none; }
+.supp-detail.open { display: block; }
+.detail-row {
+  display: flex; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-key { color: var(--text2); }
+.detail-val { color: var(--text); font-weight: 600; }
+.warning-box {
+  background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 8px; padding: 8px 10px; margin-top: 8px;
+  font-size: 11px; color: #fca5a5;
+}
+
+/* MEAL CARD */
+.meal-card {
+  background: var(--card2); border-radius: 14px;
+  border: 1px solid var(--border); margin-bottom: 10px;
+  overflow: hidden;
+}
+.meal-header {
+  padding: 12px 14px; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+}
+.meal-time {
+  background: var(--accent); color: #000;
+  border-radius: 8px; padding: 4px 10px;
+  font-size: 12px; font-weight: 800; min-width: 52px; text-align: center;
+}
+.meal-info { flex: 1; }
+.meal-name { font-size: 13px; font-weight: 700; color: var(--text); }
+.meal-macros { display: flex; gap: 8px; margin-top: 3px; }
+.macro { font-size: 10px; font-weight: 700; }
+.macro.k { color: var(--accent); }
+.macro.b { color: var(--green); }
+.macro.j { color: var(--gold); }
+.macro.u { color: var(--accent2); }
+.meal-detail { padding: 0 14px 14px; display: none; }
+.meal-detail.open { display: block; }
+.meal-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+.meal-table th { background: var(--bg2); padding: 6px; font-weight: 700; color: var(--text2); }
+.meal-table td { padding: 7px 6px; border-bottom: 1px solid var(--border); color: var(--text); }
+.meal-table tr:last-child td { border-bottom: none; font-weight: 700; background: var(--bg2); }
+
+/* STEP TRACKER */
+.step-circle {
+  width: 160px; height: 160px; margin: 0 auto 16px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) 0deg, var(--border) 0deg);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.step-inner {
+  width: 130px; height: 130px; background: var(--bg);
+  border-radius: 50%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.step-num { font-size: 32px; font-weight: 900; color: var(--accent); }
+.step-lbl { font-size: 11px; color: var(--text2); }
+
+/* HORMONE CARDS */
+.hormone-card {
+  background: var(--card2); border-radius: 12px;
+  border: 1px solid var(--border); padding: 13px 14px;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
+}
+.hormone-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.hormone-info { flex: 1; }
+.hormone-name { font-size: 13px; font-weight: 700; color: var(--text); }
+.hormone-desc { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.hormone-time { font-size: 11px; color: var(--accent); font-weight: 600; }
+
+/* PREMIUM PAGE */
+.premium-hero {
+  text-align: center; padding: 20px 0;
+}
+.premium-icon { font-size: 60px; margin-bottom: 12px; }
+.premium-title { font-size: 26px; font-weight: 900; color: var(--gold); margin-bottom: 8px; }
+.premium-subtitle { font-size: 14px; color: var(--text2); line-height: 1.5; }
+.price-box {
+  background: linear-gradient(135deg, #1a0a00, #2d1500);
+  border: 2px solid var(--gold); border-radius: 20px;
+  padding: 24px; text-align: center; margin: 16px 0;
+}
+.price-amount { font-size: 42px; font-weight: 900; color: var(--gold); }
+.price-period { font-size: 14px; color: var(--text2); margin-top: 4px; }
+.price-old { font-size: 16px; color: var(--text2); text-decoration: line-through; margin-bottom: 4px; }
+.features-list { margin: 16px 0; }
+.feature-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px; color: var(--text);
+}
+.feature-item:last-child { border-bottom: none; }
+.feature-check { color: var(--green); font-size: 16px; flex-shrink: 0; }
+
+/* ALERT */
+.alert-info {
+  background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 10px; padding: 10px 12px;
+  font-size: 12px; color: #7dd3fc; margin-top: 10px; line-height: 1.5;
+}
+.alert-warn {
+  background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2);
+  border-radius: 10px; padding: 10px 12px;
+  font-size: 12px; color: #fcd34d; margin-top: 10px; line-height: 1.5;
+}
+
+/* HOME CARDS */
+.home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.home-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px; cursor: pointer;
+  transition: border-color 0.2s; position: relative; overflow: hidden;
+}
+.home-card:active { border-color: var(--accent); }
+.home-card-icon { font-size: 28px; margin-bottom: 8px; }
+.home-card-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.home-card-sub { font-size: 10px; color: var(--text2); margin-top: 3px; }
+.home-card .premium-tag {
+  position: absolute; top: 8px; right: 8px;
+  background: var(--gold); color: #000;
+  border-radius: 6px; padding: 2px 6px;
+  font-size: 9px; font-weight: 800;
+}
+.home-card-full {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px; cursor: pointer;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+}
+.home-card-full-icon { font-size: 32px; }
+.home-card-full-info { flex: 1; }
+.home-card-full-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.home-card-full-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.arrow-right { color: var(--text2); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-icon">💪</div>
+      <div class="logo-text">Health<span>Pro</span></div>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('uz')">UZ</button>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+  <div class="header-sub" id="header-sub">Sog'liq va vazn boshqaruvi markazi</div>
+</div>
+
+<div class="premium-bar" onclick="showPage('premium')">
+  <div>
+    <div class="premium-bar-text" id="pb-text">⭐ Premium — barcha funksiyalar oching</div>
+    <div style="font-size:11px;color:#a16207;margin-top:2px" id="pb-sub">Oyiga atigi 99,000 so'm</div>
+  </div>
+  <button class="premium-bar-btn" id="pb-btn">Sotib olish</button>
+</div>
+
+<!-- PAGES -->
+<div class="content">
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="section-title">🏠 <span id="home-title">Bosh sahifa</span></div>
+
+  <div class="home-grid">
+    <div class="home-card" onclick="showPage('bmi')">
+      <div class="home-card-icon">📊</div>
+      <div class="home-card-title" id="hc-bmi">BMI Hisoblash</div>
+      <div class="home-card-sub" id="hc-bmi-sub">Tana massa indeksi</div>
+    </div>
+    <div class="home-card" onclick="showPage('bju')">
+      <div class="premium-tag">PRO</div>
+      <div class="home-card-icon">🧮</div>
+      <div class="home-card-title" id="hc-bju">BJU Kalkulyator</div>
+      <div class="home-card-sub" id="hc-bju-sub">Kunlik me'yor</div>
+    </div>
+    <div class="home-card" onclick="showPage('gormon')">
+      <div class="premium-tag">PRO</div>
+      <div class="home-card-icon">🧪</div>
+      <div class="home-card-title" id="hc-gorm">Gormon Tahlili</div>
+      <div class="home-card-sub" id="hc-gorm-sub">Qaysilarni tekshirish</div>
+    </div>
+    <div class="home-card" onclick="showPage('qadam')">
+      <div class="premium-tag">PRO</div>
+      <div class="home-card-icon">👣</div>
+      <div class="home-card-title" id="hc-qadam">Qadam Hisobi</div>
+      <div class="home-card-sub" id="hc-qadam-sub">Kunlik maqsad</div>
+    </div>
+  </div>
+
+  <div class="home-card-full" onclick="showPage('ovqat')">
+    <div class="home-card-full-icon">🥗</div>
+    <div class="home-card-full-info">
+      <div class="home-card-full-title" id="hc-ovqat">Ovqatlanish Rejimi</div>
+      <div class="home-card-full-sub" id="hc-ovqat-sub">Vaqt va kaloriya bilan</div>
+    </div>
+    <div style="background:var(--gold);color:#000;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800">PRO</div>
+    <div class="arrow-right">›</div>
+  </div>
+
+  <div class="home-card-full" onclick="showPage('vitamin')">
+    <div class="home-card-full-icon">💊</div>
+    <div class="home-card-full-info">
+      <div class="home-card-full-title" id="hc-vit">Vitaminlar va Qo'shimchalar</div>
+      <div class="home-card-full-sub" id="hc-vit-sub">Doza va ichish tartibi</div>
+    </div>
+    <div style="background:var(--gold);color:#000;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800">PRO</div>
+    <div class="arrow-right">›</div>
+  </div>
+
+  <div class="home-card-full" onclick="showPage('sport')">
+    <div class="home-card-full-icon">🏋️</div>
+    <div class="home-card-full-info">
+      <div class="home-card-full-title" id="hc-sport">Sport Qo'shimchalari</div>
+      <div class="home-card-full-sub" id="hc-sport-sub">Vazn olish / Yog' yoqish</div>
+    </div>
+    <div style="background:var(--gold);color:#000;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800">PRO</div>
+    <div class="arrow-right">›</div>
+  </div>
+</div>
+
+<!-- BMI PAGE -->
+<div class="page" id="page-bmi">
+  <div class="section-title">📊 <span id="bmi-title">BMI Kalkulyator</span></div>
+  <div class="card">
+    <div class="input-group">
+      <div class="input-label" id="lbl-yosh">Yosh</div>
+      <input type="number" class="input-field" id="bmi-yosh" placeholder="25">
+    </div>
+    <div class="input-group">
+      <div class="input-label" id="lbl-jins">Jins</div>
+      <select class="select-field" id="bmi-jins">
+        <option value="erkak">Erkak</option>
+        <option value="ayol">Ayol</option>
+      </select>
+    </div>
+    <div class="grid2" style="gap:10px;margin-bottom:12px">
+      <div class="input-group" style="margin-bottom:0">
+        <div class="input-label" id="lbl-vazn">Vazn (kg)</div>
+        <input type="number" class="input-field" id="bmi-vazn" placeholder="70">
+      </div>
+      <div class="input-group" style="margin-bottom:0">
+        <div class="input-label" id="lbl-boy">Boy (sm)</div>
+        <input type="number" class="input-field" id="bmi-boy" placeholder="170">
+      </div>
+    </div>
+    <div class="input-group">
+      <div class="input-label" id="lbl-bel">Bel aylanasi (sm)</div>
+      <input type="number" class="input-field" id="bmi-bel" placeholder="85">
+    </div>
+    <button class="btn-primary" onclick="calcBMI()" id="btn-calc">Hisoblash</button>
+
+    <div class="result-box" id="bmi-result">
+      <div class="result-main" id="bmi-val">—</div>
+      <div class="result-label">BMI</div>
+      <div class="result-status" id="bmi-status"></div>
+      <div style="margin-top:14px">
+        <div class="grid2">
+          <div class="stat-box">
+            <div class="stat-val" id="bmr-val" style="color:var(--green)">—</div>
+            <div class="stat-lbl">BMR (kkal)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="ideal-val" style="color:var(--accent)">—</div>
+            <div class="stat-lbl" id="lbl-ideal">Ideal vazn</div>
+          </div>
+        </div>
+      </div>
+      <div class="alert-info" id="bmi-advice" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BJU PAGE -->
+<div class="page" id="page-bju">
+  <div class="section-title">🧮 <span id="bju-title">BJU Kalkulyator</span></div>
+  <div class="card locked" id="bju-card">
+    <div class="lock-overlay" id="bju-lock">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-text" id="lock-text1">Bu bo'lim Premium foydalanuvchilar uchun</div>
+      <button class="lock-btn" onclick="showPage('premium')" id="lock-btn1">Premium olish</button>
+    </div>
+    <div class="input-group">
+      <div class="input-label" id="lbl-maqsad">Maqsad</div>
+      <select class="select-field" id="bju-maqsad">
+        <option value="kamaytirish">Vazn kamaytirish</option>
+        <option value="ushlab">Vazn ushlab turish</option>
+        <option value="olish">Vazn olish</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <div class="input-label" id="lbl-faollik">Faollik darajasi</div>
+      <select class="select-field" id="bju-faollik">
+        <option value="1.2">Kam harakatli</option>
+        <option value="1.375">Engil faollik</option>
+        <option value="1.55">O'rtacha faollik</option>
+        <option value="1.725">Yuqori faollik</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="calcBJU()" id="btn-bju">Hisoblash</button>
+    <div class="result-box" id="bju-result">
+      <div class="grid3" style="margin-bottom:12px">
+        <div class="stat-box"><div class="stat-val" id="bju-kkal" style="color:var(--accent)">—</div><div class="stat-lbl">Kkal</div></div>
+        <div class="stat-box"><div class="stat-val" id="bju-b" style="color:var(--green)">—</div><div class="stat-lbl">Белок (g)</div></div>
+        <div class="stat-box"><div class="stat-val" id="bju-j" style="color:var(--gold)">—</div><div class="stat-lbl">Жир (g)</div></div>
+      </div>
+      <div class="stat-box" style="text-align:center">
+        <div class="stat-val" id="bju-u" style="color:var(--accent2)">—</div>
+        <div class="stat-lbl">Углевод (g)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GORMON PAGE -->
+<div class="page" id="page-gormon">
+  <div class="section-title">🧪 <span id="gorm-title">Gormon Tahlillari</span></div>
+  <div class="card locked" id="gorm-card">
+    <div class="lock-overlay" id="gorm-lock">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-text" id="lock-text2">Bu bo'lim Premium foydalanuvchilar uchun</div>
+      <button class="lock-btn" onclick="showPage('premium')" id="lock-btn2">Premium olish</button>
+    </div>
+    <div class="tab-row">
+      <div class="tab-item active" onclick="setGormTab('asosiy',this)" id="gt-asosiy">Asosiy</div>
+      <div class="tab-item" onclick="setGormTab('qalqon',this)" id="gt-qalqon">Qalqonsimon</div>
+      <div class="tab-item" onclick="setGormTab('jinsiy',this)" id="gt-jinsiy">Jinsiy</div>
+      <div class="tab-item" onclick="setGormTab('stress',this)" id="gt-stress">Stress</div>
+    </div>
+    <div id="gorm-content"></div>
+  </div>
+</div>
+
+<!-- OVQAT PAGE -->
+<div class="page" id="page-ovqat">
+  <div class="section-title">🥗 <span id="ovqat-title">Ovqatlanish Rejimi</span></div>
+  <div class="card locked" id="ovqat-card">
+    <div class="lock-overlay" id="ovqat-lock">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-text" id="lock-text3">Bu bo'lim Premium foydalanuvchilar uchun</div>
+      <button class="lock-btn" onclick="showPage('premium')" id="lock-btn3">Premium olish</button>
+    </div>
+
+    <div class="grid3" style="margin-bottom:14px">
+      <div class="stat-box"><div class="stat-val" style="color:var(--accent);font-size:16px">1200</div><div class="stat-lbl">Kkal</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--green);font-size:16px">114g</div><div class="stat-lbl">Белок</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--gold);font-size:16px">33g</div><div class="stat-lbl">Жир</div></div>
+    </div>
+
+    <div id="meal-list"></div>
+
+    <div class="alert-info">💧 Kuniga 2 litr suv · ❌ Shakar yo'q · ⛔ 19:00 dan keyin ovqat yo'q</div>
+  </div>
+</div>
+
+<!-- VITAMIN PAGE -->
+<div class="page" id="page-vitamin">
+  <div class="section-title">💊 <span id="vit-title">Vitaminlar</span></div>
+  <div class="card locked" id="vit-card">
+    <div class="lock-overlay" id="vit-lock">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-text" id="lock-text4">Bu bo'lim Premium foydalanuvchilar uchun</div>
+      <button class="lock-btn" onclick="showPage('premium')" id="lock-btn4">Premium olish</button>
+    </div>
+
+    <div class="tab-row">
+      <div class="tab-item active" onclick="setVitTab('gormon',this)">Gormonlar uchun</div>
+      <div class="tab-item" onclick="setVitTab('umumiy',this)">Umumiy sog'liq</div>
+    </div>
+    <div id="vit-content"></div>
+  </div>
+</div>
+
+<!-- SPORT PAGE -->
+<div class="page" id="page-sport">
+  <div class="section-title">🏋️ <span id="sport-title">Sport Qo'shimchalari</span></div>
+  <div class="card locked" id="sport-card">
+    <div class="lock-overlay" id="sport-lock">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-text" id="lock-text5">Bu bo'lim Premium foydalanuvchilar uchun</div>
+      <button class="lock-btn" onclick="showPage('premium')" id="lock-btn5">Premium olish</button>
+    </div>
+
+    <div class="tab-row">
+      <div class="tab-item active" onclick="setSportTab('yoq',this)">🔥 Yog' yoqish</div>
+      <div class="tab-item" onclick="setSportTab('olish',this)">💪 Vazn olish</div>
+    </div>
+    <div id="sport-content"></div>
+  </div>
+</div>
+
+<!-- QADAM PAGE -->
+<div class="page" id="page-qadam">
+  <div class="section-title">👣 <span id="qadam-title">Kunlik Qadam</span></div>
+  <div class="card locked" id="qadam-card">
+    <div class="lock-overlay" id="qadam-lock">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-text" id="lock-text6">Bu bo'lim Premium foydalanuvchilar uchun</div>
+      <button class="lock-btn" onclick="showPage('premium')" id="lock-btn6">Premium olish</button>
+    </div>
+
+    <div class="step-circle" id="step-circle">
+      <div class="step-inner">
+        <div class="step-num" id="step-num">0</div>
+        <div class="step-lbl" id="step-lbl">/ 12,000 qadam</div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Bugungi qadam soni</div>
+      <input type="number" class="input-field" id="qadam-input" placeholder="5000" oninput="updateSteps()">
+    </div>
+
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="stat-box">
+        <div class="stat-val" id="qadam-kkal" style="color:var(--green)">0</div>
+        <div class="stat-lbl">Yoqilgan kkal</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="qadam-km" style="color:var(--accent)">0</div>
+        <div class="stat-lbl">Km masofa</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <div class="card-title">⏰ Yurish vaqtlari</div>
+      <div class="hormone-card" style="margin-bottom:8px">
+        <div class="hormone-dot" style="background:var(--gold)"></div>
+        <div class="hormone-info">
+          <div class="hormone-name">Ertalabki yurish</div>
+          <div class="hormone-desc">07:00 — 08:00 · 3,000 qadam</div>
+        </div>
+        <div class="hormone-time">🌅</div>
+      </div>
+      <div class="hormone-card" style="margin-bottom:8px">
+        <div class="hormone-dot" style="background:var(--accent)"></div>
+        <div class="hormone-info">
+          <div class="hormone-name">Tushlik yurish</div>
+          <div class="hormone-desc">13:00 — 13:30 · 3,000 qadam</div>
+        </div>
+        <div class="hormone-time">☀️</div>
+      </div>
+      <div class="hormone-card">
+        <div class="hormone-dot" style="background:var(--green)"></div>
+        <div class="hormone-info">
+          <div class="hormone-name">Kechki yurish</div>
+          <div class="hormone-desc">18:00 — 19:00 · 6,000 qadam</div>
+        </div>
+        <div class="hormone-time">🌆</div>
+      </div>
+    </div>
+
+    <div class="alert-info">💡 12,000 qadam = ~500 kkal · Yurak sog'ligi yaxshilanadi · Uyqu sifati oshadi</div>
+  </div>
+</div>
+
+<!-- PREMIUM PAGE -->
+<div class="page" id="page-premium">
+  <div class="premium-hero">
+    <div class="premium-icon">⭐</div>
+    <div class="premium-title">HealthPro Premium</div>
+    <div class="premium-subtitle" id="prem-sub">Sog'liq va vazn boshqaruvining eng to'liq tizimi</div>
+  </div>
+
+  <div class="price-box">
+    <div class="price-old">199,000 so'm/oy</div>
+    <div class="price-amount">99,000</div>
+    <div class="price-period">so'm / oyiga</div>
+  </div>
+
+  <div class="features-list">
+    <div class="feature-item"><span class="feature-check">✅</span> BMI va BMR hisoblash</div>
+    <div class="feature-item"><span class="feature-check">✅</span> BJU kalkulyator (maqsadga qarab)</div>
+    <div class="feature-item"><span class="feature-check">✅</span> Gormon tahlillari bo'limi</div>
+    <div class="feature-item"><span class="feature-check">✅</span> Shaxsiy ovqatlanish rejimi</div>
+    <div class="feature-item"><span class="feature-check">✅</span> Vitaminlar va doza hisoblash</div>
+    <div class="feature-item"><span class="feature-check">✅</span> Sport qo'shimchalari tavsiyasi</div>
+    <div class="feature-item"><span class="feature-check">✅</span> Kunlik qadam hisoblagich</div>
+    <div class="feature-item"><span class="feature-check">✅</span> UZ / RU tili</div>
+    <div class="feature-item"><span class="feature-check">✅</span> Doimiy yangilanishlar</div>
+  </div>
+
+  <button class="btn-gold" onclick="activatePremium()">⭐ Premium Faollashtirish</button>
+  <div class="alert-warn" style="margin-top:12px">💳 To'lov tizimi: Payme orqali. Istalgan vaqt bekor qilish mumkin.</div>
+</div>
+
+</div><!-- /content -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="showPage('home')">
+    <span class="nav-icon">🏠</span>
+    <span id="nav-home-txt">Bosh</span>
+  </button>
+  <button class="nav-btn" id="nav-bmi" onclick="showPage('bmi')">
+    <span class="nav-icon">📊</span>
+    <span>BMI</span>
+  </button>
+  <button class="nav-btn" id="nav-vitamin" onclick="showPage('vitamin')">
+    <span class="nav-icon">💊</span>
+    <span id="nav-vit-txt">Vitamin</span>
+  </button>
+  <button class="nav-btn" id="nav-sport" onclick="showPage('sport')">
+    <span class="nav-icon">🏋️</span>
+    <span>Sport</span>
+  </button>
+  <button class="nav-btn" id="nav-premium" onclick="showPage('premium')">
+    <span class="nav-icon">⭐</span>
+    <span>Premium</span>
+  </button>
+</nav>
+
+<script>
+if (window.Telegram && window.Telegram.WebApp) {
+  Telegram.WebApp.ready();
+  Telegram.WebApp.expand();
+}
+
+let lang = 'uz';
+let isPremium = false;
+let bmiData = {};
+
+const T = {
+  uz: {
+    headerSub: "Sog'liq va vazn boshqaruvi markazi",
+    homeTitle: "Bosh sahifa",
+    bmiTitle: "BMI Kalkulyator",
+    bjuTitle: "BJU Kalkulyator",
+    gormTitle: "Gormon Tahlillari",
+    ovqatTitle: "Ovqatlanish Rejimi",
+    vitTitle: "Vitaminlar",
+    sportTitle: "Sport Qo'shimchalari",
+    qadamTitle: "Kunlik Qadam",
+    lblYosh: "Yosh", lblJins: "Jins", lblVazn: "Vazn (kg)",
+    lblBoy: "Boy (sm)", lblBel: "Bel aylanasi (sm)",
+    lblMaqsad: "Maqsad", lblFaollik: "Faollik darajasi",
+    lblIdeal: "Ideal vazn",
+    btnCalc: "Hisoblash",
+    lockText: "Bu bo'lim Premium foydalanuvchilar uchun",
+    lockBtn: "Premium olish",
+    pbText: "⭐ Premium — barcha funksiyalar oching",
+    pbSub: "Oyiga atigi 99,000 so'm",
+    pbBtn: "Sotib olish",
+    premSub: "Sog'liq va vazn boshqaruvining eng to'liq tizimi",
+    navHome: "Bosh", navVit: "Vitamin",
+    stepLbl: "/ 12,000 qadam",
+  },
+  ru: {
+    headerSub: "Центр управления здоровьем и весом",
+    homeTitle: "Главная",
+    bmiTitle: "Калькулятор ИМТ",
+    bjuTitle: "Калькулятор БЖУ",
+    gormTitle: "Анализы гормонов",
+    ovqatTitle: "Режим питания",
+    vitTitle: "Витамины",
+    sportTitle: "Спортивные добавки",
+    qadamTitle: "Шагомер",
+    lblYosh: "Возраст", lblJins: "Пол", lblVazn: "Вес (кг)",
+    lblBoy: "Рост (см)", lblBel: "Объём талии (см)",
+    lblMaqsad: "Цель", lblFaollik: "Уровень активности",
+    lblIdeal: "Идеальный вес",
+    btnCalc: "Рассчитать",
+    lockText: "Этот раздел для Premium пользователей",
+    lockBtn: "Купить Premium",
+    pbText: "⭐ Premium — откройте все функции",
+    pbSub: "Всего 99,000 сум в месяц",
+    pbBtn: "Купить",
+    premSub: "Самая полная система управления здоровьем и весом",
+    navHome: "Главная", navVit: "Витамины",
+    stepLbl: "/ 12,000 шагов",
+  }
+};
+
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${l}')"]`).classList.add('active');
+  applyLang();
+}
+
+function applyLang() {
+  const t = T[lang];
+  document.getElementById('header-sub').textContent = t.headerSub;
+  document.getElementById('home-title').textContent = t.homeTitle;
+  document.getElementById('bmi-title').textContent = t.bmiTitle;
+  document.getElementById('bju-title').textContent = t.bjuTitle;
+  document.getElementById('gorm-title').textContent = t.gormTitle;
+  document.getElementById('ovqat-title').textContent = t.ovqatTitle;
+  document.getElementById('vit-title').textContent = t.vitTitle;
+  document.getElementById('sport-title').textContent = t.sportTitle;
+  document.getElementById('qadam-title').textContent = t.qadamTitle;
+  document.getElementById('lbl-yosh').textContent = t.lblYosh;
+  document.getElementById('lbl-jins').textContent = t.lblJins;
+  document.getElementById('lbl-vazn').textContent = t.lblVazn;
+  document.getElementById('lbl-boy').textContent = t.lblBoy;
+  document.getElementById('lbl-bel').textContent = t.lblBel;
+  document.getElementById('lbl-maqsad').textContent = t.lblMaqsad;
+  document.getElementById('lbl-faollik').textContent = t.lblFaollik;
+  document.getElementById('lbl-ideal').textContent = t.lblIdeal;
+  document.getElementById('btn-calc').textContent = t.btnCalc;
+  document.getElementById('btn-bju').textContent = t.btnCalc;
+  document.getElementById('pb-text').textContent = t.pbText;
+  document.getElementById('pb-sub').textContent = t.pbSub;
+  document.getElementById('pb-btn').textContent = t.pbBtn;
+  document.getElementById('prem-sub').textContent = t.premSub;
+  document.getElementById('nav-home-txt').textContent = t.navHome;
+  document.getElementById('nav-vit-txt').textContent = t.navVit;
+  document.getElementById('step-lbl').textContent = t.stepLbl;
+  for (let i = 1; i <= 6; i++) {
+    const lt = document.getElementById('lock-text' + i);
+    const lb = document.getElementById('lock-btn' + i);
+    if (lt) lt.textContent = t.lockText;
+    if (lb) lb.textContent = t.lockBtn;
+  }
+}
+
+const pages = ['home','bmi','bju','gormon','ovqat','vitamin','sport','qadam','premium'];
+const navPages = ['home','bmi','vitamin','sport','premium'];
+
+function showPage(name) {
+  pages.forEach(p => {
+    document.getElementById('page-' + p).classList.remove('active');
+  });
+  navPages.forEach(p => {
+    const el = document.getElementById('nav-' + p);
+    if (el) el.classList.remove('active');
+  });
+  document.getElementById('page-' + name).classList.add('active');
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo(0,0);
+  if (name === 'gormon') renderGormon('asosiy');
+  if (name === 'vitamin') renderVitamin('gormon');
+  if (name === 'sport') renderSport('yoq');
+  if (name === 'ovqat') renderMeals();
+}
+
+// BMI
+function calcBMI() {
+  const yosh = parseFloat(document.getElementById('bmi-yosh').value);
+  const vazn = parseFloat(document.getElementById('bmi-vazn').value);
+  const boy = parseFloat(document.getElementById('bmi-boy').value);
+  const jins = document.getElementById('bmi-jins').value;
+  const bel = parseFloat(document.getElementById('bmi-bel').value);
+  if (!yosh || !vazn || !boy) return;
+
+  const boyM = boy / 100;
+  const bmi = (vazn / (boyM * boyM)).toFixed(1);
+  let status, color, advice;
+
+  if (bmi < 18.5) {
+    status = lang === 'uz' ? '⚠️ Oz vaznli' : '⚠️ Недостаточный вес';
+    color = '#f59e0b';
+    advice = lang === 'uz' ? 'Vaznni oshirish tavsiya etiladi. Endokrinolog va diyetolog bilan maslahatlashing.' : 'Рекомендуется набор веса. Проконсультируйтесь с эндокринологом.';
+  } else if (bmi < 25) {
+    status = lang === 'uz' ? '✅ Me\'yor' : '✅ Норма';
+    color = '#10b981';
+    advice = lang === 'uz' ? 'Ajoyib! Vaznni saqlab turing va sog\'lom hayot kechiring.' : 'Отлично! Поддерживайте вес и ведите здоровый образ жизни.';
+  } else if (bmi < 30) {
+    status = lang === 'uz' ? '⚠️ Ortiqcha vazn' : '⚠️ Избыточный вес';
+    color = '#f59e0b';
+    advice = lang === 'uz' ? 'Ovqatlanishni nazorat qiling va harakatni oshiring.' : 'Контролируйте питание и увеличьте физическую активность.';
+  } else if (bmi < 35) {
+    status = lang === 'uz' ? '🔴 Semizlik I daraja' : '🔴 Ожирение I степени';
+    color = '#ef4444';
+    advice = lang === 'uz' ? 'Shifokor nazoratida vazn kamaytirish dasturini boshlang.' : 'Начните программу снижения веса под наблюдением врача.';
+  } else {
+    status = lang === 'uz' ? '🔴 Semizlik II daraja' : '🔴 Ожирение II степени';
+    color = '#ef4444';
+    advice = lang === 'uz' ? 'Darhol endokrinolog va kardiologga murojaat qiling.' : 'Срочно обратитесь к эндокринологу и кардиологу.';
+  }
+
+  let bmr;
+  if (jins === 'erkak') {
+    bmr = Math.round(10 * vazn + 6.25 * boy - 5 * yosh + 5);
+  } else {
+    bmr = Math.round(10 * vazn + 6.25 * boy - 5 * yosh - 161);
+  }
+
+  const idealMin = Math.round(18.5 * boyM * boyM);
+  const idealMax = Math.round(24.9 * boyM * boyM);
+
+  bmiData = { vazn, boy, yosh, jins, bmr, bmi };
+
+  document.getElementById('bmi-val').textContent = bmi;
+  document.getElementById('bmi-status').textContent = status;
+  document.getElementById('bmi-status').style.background = color + '22';
+  document.getElementById('bmi-status').style.color = color;
+  document.getElementById('bmr-val').textContent = bmr.toLocaleString();
+  document.getElementById('ideal-val').textContent = idealMin + '–' + idealMax + ' kg';
+  document.getElementById('bmi-advice').textContent = advice;
+
+  if (bel) {
+    const belLimit = jins === 'erkak' ? 94 : 80;
+    if (bel > belLimit) {
+      document.getElementById('bmi-advice').textContent += (lang === 'uz' ? ` Bel aylanasi (${bel} sm) me'yordan yuqori! Qorin sohasida yog' xavfli.` : ` Объём талии (${bel} см) выше нормы!`);
+    }
+  }
+
+  document.getElementById('bmi-result').classList.add('show');
+}
+
+// BJU
+function calcBJU() {
+  if (!bmiData.bmr) {
+    alert(lang === 'uz' ? 'Avval BMI sahifasida ma\'lumot kiriting!' : 'Сначала введите данные на странице BMI!');
+    showPage('bmi'); return;
+  }
+  const faollik = parseFloat(document.getElementById('bju-faollik').value);
+  const maqsad = document.getElementById('bju-maqsad').value;
+  let tdee = Math.round(bmiData.bmr * faollik);
+  if (maqsad === 'kamaytirish') tdee -= 500;
+  else if (maqsad === 'olish') tdee += 500;
+
+  const b = Math.round(tdee * 0.30 / 4);
+  const j = Math.round(tdee * 0.25 / 9);
+  const u = Math.round(tdee * 0.45 / 4);
+
+  document.getElementById('bju-kkal').textContent = tdee;
+  document.getElementById('bju-b').textContent = b;
+  document.getElementById('bju-j').textContent = j;
+  document.getElementById('bju-u').textContent = u;
+  document.getElementById('bju-result').classList.add('show');
+}
+
+// GORMON
+const gormonData = {
+  asosiy: [
+    { name: 'TSH, T3, T4', desc: lang === 'uz' ? 'Qalqonsimon bez faoliyati' : 'Функция щитовидной железы', time: '08:00–09:00', color: '#00d4ff', muhim: true },
+    { name: 'Insulin + Glyukoza', desc: 'HbA1c, HOMA-IR', time: lang === 'uz' ? 'Och qoringa' : 'Натощак', color: '#10b981', muhim: true },
+    { name: 'Kortizol', desc: lang === 'uz' ? 'Stress gormoni' : 'Гормон стресса', time: '08:00–09:00', color: '#f59e0b', muhim: true },
+    { name: 'Leptin / Ghrelin', desc: lang === 'uz' ? 'To\'yinish va ochlik' : 'Насыщение и голод', time: lang === 'uz' ? 'Ertalab' : 'Утром', color: '#7c3aed', muhim: false },
+  ],
+  qalqon: [
+    { name: 'TSH', desc: lang === 'uz' ? 'Asosiy ko\'rsatkich' : 'Основной показатель', time: '08:00–09:00', color: '#00d4ff', muhim: true },
+    { name: 'T3 (erkin)', desc: lang === 'uz' ? 'Faol gormon' : 'Активный гормон', time: lang === 'uz' ? 'Och qoringa' : 'Натощак', color: '#10b981', muhim: true },
+    { name: 'T4 (erkin)', desc: lang === 'uz' ? 'Asosiy gormon' : 'Основной гормон', time: lang === 'uz' ? 'Och qoringa' : 'Натощак', color: '#10b981', muhim: true },
+    { name: 'Anti-TPO', desc: lang === 'uz' ? 'Autoimmun tekshiruv' : 'Аутоиммунная проверка', time: lang === 'uz' ? 'Istalgan' : 'Любое время', color: '#f59e0b', muhim: false },
+  ],
+  jinsiy: [
+    { name: 'Testosterone', desc: lang === 'uz' ? 'Erkaklik gormoni' : 'Мужской гормон', time: '07:00–10:00', color: '#7c3aed', muhim: true },
+    { name: 'LH, FSH', desc: lang === 'uz' ? 'Gipofiz gormonlari' : 'Гормоны гипофиза', time: lang === 'uz' ? 'Och qoringa' : 'Натощак', color: '#f59e0b', muhim: true },
+    { name: 'DHEA-S', desc: lang === 'uz' ? 'Buyrak usti bezi' : 'Надпочечники', time: lang === 'uz' ? 'Ertalab' : 'Утром', color: '#00d4ff', muhim: false },
+    { name: 'Estradiol (E2)', desc: lang === 'uz' ? 'Ayollik gormoni' : 'Женский гормон', time: lang === 'uz' ? 'Tsikl 3-5 kun' : 'Цикл 3–5 день', color: '#ef4444', muhim: false },
+  ],
+  stress: [
+    { name: 'Kortizol (qon)', desc: lang === 'uz' ? 'Ertalab tekin' : 'Утром (пик)', time: '08:00–09:00', color: '#f59e0b', muhim: true },
+    { name: 'Kortizol (siydik)', desc: lang === 'uz' ? '24 soatlik' : '24-часовой', time: lang === 'uz' ? 'Kun bo\'yi' : 'В течение дня', color: '#f59e0b', muhim: false },
+    { name: 'ACTH', desc: lang === 'uz' ? 'Kortikotropin' : 'Кортикотропин', time: '08:00–09:00', color: '#ef4444', muhim: true },
+    { name: 'Adrenalin', desc: lang === 'uz' ? 'Stress javobi' : 'Реакция на стресс', time: lang === 'uz' ? 'Siydiкda' : 'В моче', color: '#ef4444', muhim: false },
+  ]
+};
+
+function renderGormon(tab) {
+  const data = gormonData[tab] || gormonData['asosiy'];
+  let html = '';
+  data.forEach(h => {
+    html += `<div class="hormone-card">
+      <div class="hormone-dot" style="background:${h.color}"></div>
+      <div class="hormone-info">
+        <div class="hormone-name">${h.muhim ? '★ ' : ''}${h.name}</div>
+        <div class="hormone-desc">${h.desc}</div>
+      </div>
+      <div class="hormone-time">${h.time}</div>
+    </div>`;
+  });
+  html += `<div class="alert-info">★ — ${lang === 'uz' ? 'Birinchi navbatda topshirish kerak. Shifokor yo\'naltirilmasi bilan.' : 'Сдать в первую очередь. По направлению врача.'}</div>`;
+  document.getElementById('gorm-content').innerHTML = html;
+}
+
+function setGormTab(tab, el) {
+  document.querySelectorAll('#gorm-card .tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderGormon(tab);
+}
+
+// VITAMINS
+const vitaminData = {
+  gormon: [
+    { icon: '🟡', name: 'D3 Vitamini', sub: lang === 'uz' ? 'Gormonlar muvozanati' : 'Баланс гормонов', bg: '#1a150a',
+      details: [
+        ['Doza', '2000–5000 IU / kun'],
+        ['Vaqt', lang === 'uz' ? 'Ertalab ovqat bilan' : 'Утром с едой'],
+        ['Brend', 'Now Foods D3, Solgar'],
+        ['Tahlil', '25(OH)D3 qon testi'],
+        [lang === 'uz' ? 'Davomiylik' : 'Длительность', '3 oy, keyin tahlil'],
+      ], warn: lang === 'uz' ? 'Shifokor ruxsatisiz 5000 IUdan ko\'p ichmang' : 'Без врача не превышайте 5000 МЕ'
+    },
+    { icon: '⚡', name: 'Magnesiy B6', sub: lang === 'uz' ? 'Kortizolni pasaytiradi' : 'Снижает кортизол', bg: '#0a1020',
+      details: [
+        ['Doza', '300–400 mg / kun'],
+        ['Vaqt', lang === 'uz' ? 'Kechqurun uxlashdan oldin' : 'Вечером перед сном'],
+        ['Brend', 'Magnesium Malate, Glycinate'],
+        [lang === 'uz' ? 'Foyda' : 'Польза', lang === 'uz' ? 'Uyqu, stressga chidamlilik' : 'Сон, устойчивость к стрессу'],
+      ], warn: null
+    },
+    { icon: '🔵', name: 'Yod + Selenium', sub: lang === 'uz' ? 'Qalqonsimon bez' : 'Щитовидная железа', bg: '#0a1520',
+      details: [
+        ['Yod', '150–200 mkg / kun'],
+        ['Selenium', '50–100 mkg / kun'],
+        ['Vaqt', lang === 'uz' ? 'Ertalab ovqat bilan' : 'Утром с едой'],
+        ['Brend', 'Thorne, Now Foods'],
+      ], warn: lang === 'uz' ? 'TSH tahlilisiz yod ichmang — oshirib yuborish xavfli' : 'Не принимайте йод без анализа ТТГ'
+    },
+    { icon: '🟤', name: 'Omega-3', sub: lang === 'uz' ? 'Yallig\'lanishni kamaytiradi' : 'Снижает воспаление', bg: '#0f1a0a',
+      details: [
+        ['Doza', '2–3 g EPA+DHA / kun'],
+        ['Vaqt', lang === 'uz' ? 'Ovqat bilan' : 'С едой'],
+        ['Brend', 'Carlson Labs, Now Foods Ultra'],
+        [lang === 'uz' ? 'Foyda' : 'Польза', lang === 'uz' ? 'Yurak, miya, gormonlar' : 'Сердце, мозг, гормоны'],
+      ], warn: null
+    },
+  ],
+  umumiy: [
+    { icon: '🟠', name: 'C Vitamini', sub: lang === 'uz' ? 'Immunitet kuchaytiradi' : 'Укрепляет иммунитет', bg: '#1a0a00',
+      details: [
+        ['Doza', '500–1000 mg / kun'],
+        ['Vaqt', lang === 'uz' ? 'Ovqat bilan, 2 marta' : 'С едой, 2 раза в день'],
+        ['Brend', 'Now Foods, Solgar, Ester-C'],
+      ], warn: null
+    },
+    { icon: '🔴', name: 'Koenzim Q10', sub: lang === 'uz' ? 'Energiya va yurak' : 'Энергия и сердце', bg: '#1a0505',
+      details: [
+        ['Doza', '100–200 mg / kun'],
+        ['Vaqt', lang === 'uz' ? 'Ertalab ovqat bilan' : 'Утром с едой'],
+        ['Brend', 'Jarrow Ubiquinol, Doctor\'s Best'],
+        [lang === 'uz' ? 'Foyda' : 'Польза', lang === 'uz' ? '40+ yoshda juda muhim' : 'Очень важен после 40 лет'],
+      ], warn: null
+    },
+    { icon: '🟢', name: 'B12 Vitamini', sub: lang === 'uz' ? 'Energiya va asab' : 'Энергия и нервы', bg: '#0a1a05',
+      details: [
+        ['Doza', '1000 mkg / kun'],
+        ['Shakl', lang === 'uz' ? 'Methylcobalamin (eng yaxshi)' : 'Метилкобаламин (лучший)'],
+        ['Vaqt', lang === 'uz' ? 'Ertalab och qoringa' : 'Утром натощак'],
+        ['Brend', 'Solgar, Jarrow Methyl B12'],
+      ], warn: null
+    },
+    { icon: '⬜', name: 'Zinc (Rux)', sub: lang === 'uz' ? 'Testosterone va immunitet' : 'Тестостерон и иммунитет', bg: '#0f0f1a',
+      details: [
+        ['Doza', '15–30 mg / kun'],
+        ['Vaqt', lang === 'uz' ? 'Kechqurun ovqat bilan' : 'Вечером с едой'],
+        ['Brend', 'Now Foods Zinc Picolinate, Thorne'],
+        ['Eslatma', lang === 'uz' ? 'Mis bilan birga ichmang' : 'Не принимать с медью'],
+      ], warn: lang === 'uz' ? '40 mgdan ko\'p ichmang — toksik' : 'Не превышайте 40 мг — токсично'
+    },
+  ]
+};
+
+let openVit = null;
+function renderVitamin(tab) {
+  const data = vitaminData[tab];
+  let html = '';
+  data.forEach((v, i) => {
+    html += `<div class="supp-card">
+      <div class="supp-header" onclick="toggleVit(${i})">
+        <div class="supp-icon" style="background:${v.bg}">${v.icon}</div>
+        <div class="supp-info">
+          <div class="supp-name">${v.name}</div>
+          <div class="supp-sub">${v.sub}</div>
+        </div>
+        <div class="supp-arrow" id="va-${i}">▼</div>
+      </div>
+      <div class="supp-detail" id="vd-${i}">
+        ${v.details.map(d => `<div class="detail-row"><span class="detail-key">${d[0]}</span><span class="detail-val">${d[1]}</span></div>`).join('')}
+        ${v.warn ? `<div class="warning-box">⚠️ ${v.warn}</div>` : ''}
+        <div class="alert-info" style="margin-top:8px">👨‍⚕️ ${lang === 'uz' ? 'Shifokor bilan maslahatlashing' : 'Проконсультируйтесь с врачом'}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('vit-content').innerHTML = html;
+  openVit = null;
+}
+
+function toggleVit(i) {
+  const d = document.getElementById('vd-' + i);
+  const a = document.getElementById('va-' + i);
+  if (openVit === i) {
+    d.classList.remove('open'); a.textContent = '▼'; openVit = null;
+  } else {
+    if (openVit !== null) {
+      document.getElementById('vd-' + openVit).classList.remove('open');
+      document.getElementById('va-' + openVit).textContent = '▼';
+    }
+    d.classList.add('open'); a.textContent = '▲'; openVit = i;
+  }
+}
+
+function setVitTab(tab, el) {
+  document.querySelectorAll('#vit-card .tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderVitamin(tab);
+}
+
+// SPORT
+const sportData = {
+  yoq: [
+    { icon: '🔥', name: 'L-Karnitin', sub: lang === 'uz' ? 'Yog\'ni energiyaga aylantiradi' : 'Превращает жир в энергию', bg: '#1a0505',
+      details: [
+        ['Doza', '1500–2000 mg / kun'],
+        ['Vaqt', lang === 'uz' ? 'Mashqdan 30 daqiqa oldin' : 'За 30 мин до тренировки'],
+        ['Shakl', lang === 'uz' ? 'Suyuq yoki kapsulada' : 'Жидкий или в капсулах'],
+        ['Brend', 'Now Foods, Jarrow, Biotech'],
+        [lang === 'uz' ? 'Natija' : 'Эффект', lang === 'uz' ? '3–4 haftada seziladi' : 'Ощущается через 3–4 недели'],
+      ], warn: null
+    },
+    { icon: '🍵', name: 'Green Tea Extract', sub: lang === 'uz' ? 'Moddalar almashinuvini tezlatadi' : 'Ускоряет метаболизм', bg: '#0a1505',
+      details: [
+        ['Doza', '400–500 mg EGCG / kun'],
+        ['Vaqt', lang === 'uz' ? 'Ertalab va tushlik oldida' : 'Утром и перед обедом'],
+        ['Brend', 'Now Foods, Jarrow, Solgar'],
+        ['Kofein', lang === 'uz' ? 'Past miqdorda bor' : 'Содержит небольшое количество'],
+      ], warn: lang === 'uz' ? 'Uxlashdan 6 soat oldin ichmang' : 'Не принимайте за 6 часов до сна'
+    },
+    { icon: '💪', name: 'Whey Protein (Izolyat)', sub: lang === 'uz' ? 'Mushakni saqlaydi, ishtahani kamaytiradi' : 'Сохраняет мышцы, снижает аппетит', bg: '#0a0f1a',
+      details: [
+        ['Doza', '25–30 g / porsiya'],
+        ['Vaqt', lang === 'uz' ? 'Mashqdan keyin yoki nonushta' : 'После тренировки или завтрак'],
+        ['Shakl', 'Isolate (laktoza yo\'q)'],
+        ['Brend', 'Optimum Nutrition, Dymatize ISO100'],
+        ['Kaloriya', '~110 kkal / porsiya'],
+      ], warn: null
+    },
+    { icon: '🌊', name: 'CLA (Linol kislota)', sub: lang === 'uz' ? 'Qorin yog\'ini kamaytiradi' : 'Уменьшает жир на животе', bg: '#0a1520',
+      details: [
+        ['Doza', '3–4 g / kun (3 marta)'],
+        ['Vaqt', lang === 'uz' ? 'Ovqat bilan' : 'С едой'],
+        ['Brend', 'Now Foods CLA, Tonalin'],
+        [lang === 'uz' ? 'Davomiylik' : 'Длительность', lang === 'uz' ? 'Kamida 3 oy' : 'Минимум 3 месяца'],
+      ], warn: null
+    },
+    { icon: '⚡', name: 'Kofein + L-Teanin', sub: lang === 'uz' ? 'Energiya va konsentratsiya' : 'Энергия и концентрация', bg: '#1a1505',
+      details: [
+        ['Kofein', '100–200 mg'],
+        ['L-Teanin', '200 mg (2:1 nisbat)'],
+        ['Vaqt', lang === 'uz' ? 'Ertalab yoki mashqdan oldin' : 'Утром или перед тренировкой'],
+        ['Brend', 'Now Foods, Jarrow'],
+      ], warn: lang === 'uz' ? 'Uxlashdan 8 soat oldin ichmang. Yurak kasalligida ehtiyot bo\'ling.' : 'Не принимать за 8 часов до сна. Осторожно при болезнях сердца.'
+    },
+  ],
+  olish: [
+    { icon: '⚗️', name: 'Kreatin Monohydrate', sub: lang === 'uz' ? 'Kuch va mushak uchun #1' : 'Кила и мышцы — №1', bg: '#0a0f1a',
+      details: [
+        ['Doza', '3–5 g / kun (har kuni)'],
+        ['Vaqt', lang === 'uz' ? 'Mashqdan keyin suv bilan' : 'После тренировки с водой'],
+        ['Shakl', 'Monohydrate (eng yaxshi)'],
+        ['Brend', 'Now Foods, Optimum Nutrition'],
+        ['Suv', lang === 'uz' ? 'Kuniga 3 litr ichish shart' : 'Обязательно 3 литра воды'],
+      ], warn: null
+    },
+    { icon: '🥛', name: 'Mass Gainer', sub: lang === 'uz' ? 'Kaloriya va protein' : 'Калории и протеин', bg: '#0a1a05',
+      details: [
+        ['Doza', '1–2 porsiya / kun'],
+        ['Kaloriya', '~600–1200 kkal / porsiya'],
+        ['Protein', '~40–60 g / porsiya'],
+        ['Vaqt', lang === 'uz' ? 'Mashqdan keyin yoki kechqurun' : 'После тренировки или вечером'],
+        ['Brend', 'Serious Mass, True Mass'],
+      ], warn: lang === 'uz' ? 'Yog\' ko\'p bo\'lsa ichmang — buning o\'rniga Whey protein tanlang' : 'При высоком % жира — выберите Whey вместо гейнера'
+    },
+    { icon: '💥', name: 'BCAA', sub: lang === 'uz' ? 'Mushak yo\'qotishini oldini oladi' : 'Предотвращает потерю мышц', bg: '#150a1a',
+      details: [
+        ['Doza', '5–10 g / kun'],
+        ['Nisbat', 'Leucine:Isoleucine:Valine = 2:1:1'],
+        ['Vaqt', lang === 'uz' ? 'Mashq davomida yoki keyin' : 'Во время или после тренировки'],
+        ['Brend', 'Now Foods BCAA, Scivation Xtend'],
+      ], warn: null
+    },
+    { icon: '🔋', name: 'Beta-Alanin', sub: lang === 'uz' ? 'Chidamlilik va kuch' : 'Выносливость и сила', bg: '#1a0a05',
+      details: [
+        ['Doza', '3–6 g / kun'],
+        ['Vaqt', lang === 'uz' ? 'Mashqdan 30 daqiqa oldin' : 'За 30 мин до тренировки'],
+        ['Brend', 'Now Foods, Jarrow, Optimum'],
+        ['Yon ta\'sir', lang === 'uz' ? 'Teri qichishi — normal' : 'Покалывание кожи — нормально'],
+      ], warn: null
+    },
+    { icon: '🧪', name: 'ZMA (Zinc+Magnesiy+B6)', sub: lang === 'uz' ? 'Testosterone va tiklash' : 'Тестостерон и восстановление', bg: '#0f0f1a',
+      details: [
+        ['Doza', lang === 'uz' ? '3 kapsul / kechqurun' : '3 капсулы / вечером'],
+        ['Vaqt', lang === 'uz' ? 'Uxlashdan 30–60 daqiqa oldin' : 'За 30–60 мин до сна'],
+        ['Brend', 'Now Foods ZMA, Optimum ZMA'],
+        [lang === 'uz' ? 'Foyda' : 'Польза', lang === 'uz' ? 'Uyqu sifati, testosterone' : 'Качество сна, тестостерон'],
+      ], warn: null
+    },
+  ]
+};
+
+let openSport = null;
+function renderSport(tab) {
+  const data = sportData[tab];
+  let html = '';
+  data.forEach((s, i) => {
+    html += `<div class="supp-card">
+      <div class="supp-header" onclick="toggleSport(${i})">
+        <div class="supp-icon" style="background:${s.bg}">${s.icon}</div>
+        <div class="supp-info">
+          <div class="supp-name">${s.name}</div>
+          <div class="supp-sub">${s.sub}</div>
+        </div>
+        <div class="supp-arrow" id="sa-${i}">▼</div>
+      </div>
+      <div class="supp-detail" id="sd-${i}">
+        ${s.details.map(d => `<div class="detail-row"><span class="detail-key">${d[0]}</span><span class="detail-val">${d[1]}</span></div>`).join('')}
+        ${s.warn ? `<div class="warning-box">⚠️ ${s.warn}</div>` : ''}
+        <div class="alert-info" style="margin-top:8px">👨‍⚕️ ${lang === 'uz' ? 'Shifokor bilan maslahatlashing' : 'Проконсультируйтесь с врачом'}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('sport-content').innerHTML = html;
+  openSport = null;
+}
+
+function toggleSport(i) {
+  const d = document.getElementById('sd-' + i);
+  const a = document.getElementById('sa-' + i);
+  if (openSport === i) {
+    d.classList.remove('open'); a.textContent = '▼'; openSport = null;
+  } else {
+    if (openSport !== null) {
+      document.getElementById('sd-' + openSport).classList.remove('open');
+      document.getElementById('sa-' + openSport).textContent = '▼';
+    }
+    d.classList.add('open'); a.textContent = '▲'; openSport = i;
+  }
+}
+
+function setSportTab(tab, el) {
+  document.querySelectorAll('#sport-card .tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderSport(tab);
+}
+
+// MEALS
+function renderMeals() {
+  const meals = [
+    { vaqt: '07:00', nom: '🌅 Nonushta', kkal: 171, b: 14, j: 11, u: 4,
+      items: [['Tuxum (qaynatilgan)', '120g', 156, 13, 11, 1], ['Bodring', '100g', 15, 1, 0, 3], ['Choy (shakarsiz)', '200g', 0, 0, 0, 0]] },
+    { vaqt: '10:00', nom: '🍎 2-chi nonushta', kkal: 148, b: 4, j: 7, u: 18,
+      items: [['Olma', '150g', 78, 0, 0, 20], ['Yong\'oq', '15g', 98, 2, 10, 2]] },
+    { vaqt: '13:00', nom: '🍽️ Tushlik', kkal: 352, b: 38, j: 7, u: 33,
+      items: [['Tovuq ko\'kragi', '150g', 165, 31, 4, 0], ['Greчka', '150g', 165, 6, 2, 31], ['Sabzavot salati', '150g', 40, 2, 1, 8]] },
+    { vaqt: '16:00', nom: '🥛 Kechki yengil', kkal: 150, b: 22, j: 4, u: 6,
+      items: [['Tvorog 0–5%', '200g', 150, 22, 4, 6]] },
+    { vaqt: '19:00', nom: '🌙 Kechki ovqat', kkal: 252, b: 28, j: 8, u: 15,
+      items: [['Baliq (tilapia)', '150g', 135, 28, 3, 0], ['Brokkoli', '150g', 50, 4, 1, 8], ['Sabzi', '100g', 35, 1, 0, 8]] },
+  ];
+
+  let html = '';
+  let openMeal = null;
+  meals.forEach((m, i) => {
+    html += `<div class="meal-card">
+      <div class="meal-header" onclick="toggleMeal(${i})">
+        <div class="meal-time">${m.vaqt}</div>
+        <div class="meal-info">
+          <div class="meal-name">${m.nom}</div>
+          <div class="meal-macros">
+            <span class="macro k">${m.kkal} kkal</span>
+            <span class="macro b">B:${m.b}g</span>
+            <span class="macro j">J:${m.j}g</span>
+            <span class="macro u">U:${m.u}g</span>
+          </div>
+        </div>
+        <span id="ma-${i}" style="color:var(--text2);font-size:12px">▼</span>
+      </div>
+      <div class="meal-detail" id="md-${i}">
+        <table class="meal-table">
+          <thead><tr><th style="text-align:left">Taom</th><th>g</th><th style="color:var(--accent)">Kkal</th><th style="color:var(--green)">B</th><th style="color:var(--gold)">J</th><th style="color:var(--accent2)">U</th></tr></thead>
+          <tbody>
+            ${m.items.map(it => `<tr><td>${it[0]}</td><td>${it[1]}</td><td>${it[2]}</td><td>${it[3]}</td><td>${it[4]}</td><td>${it[5]}</td></tr>`).join('')}
+            <tr><td>Jami</td><td>—</td><td>${m.kkal}</td><td>${m.b}</td><td>${m.j}</td><td>${m.u}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('meal-list').innerHTML = html;
+
+  let om = null;
+  window.toggleMeal = function(i) {
+    const d = document.getElementById('md-' + i);
+    const a = document.getElementById('ma-' + i);
+    if (om === i) { d.classList.remove('open'); a.textContent = '▼'; om = null; }
+    else {
+      if (om !== null) { document.getElementById('md-' + om).classList.remove('open'); document.getElementById('ma-' + om).textContent = '▼'; }
+      d.classList.add('open'); a.textContent = '▲'; om = i;
+    }
+  };
+}
+
+// STEPS
+function updateSteps() {
+  const steps = parseInt(document.getElementById('qadam-input').value) || 0;
+  const goal = 12000;
+  const pct = Math.min(steps / goal, 1);
+  const deg = Math.round(pct * 360);
+  document.getElementById('step-circle').style.background = `conic-gradient(var(--accent) ${deg}deg, var(--border) ${deg}deg)`;
+  document.getElementById('step-num').textContent = steps.toLocaleString();
+  document.getElementById('qadam-kkal').textContent = Math.round(steps * 0.04);
+  document.getElementById('qadam-km').textContent = (steps * 0.00075).toFixed(1);
+}
+
+// PREMIUM
+function activatePremium() {
+  isPremium = true;
+  ['bju','gorm','ovqat','vit','sport','qadam'].forEach(id => {
+    const lock = document.getElementById(id + '-lock');
+    if (lock) lock.style.display = 'none';
+  });
+  document.querySelector('.premium-bar').style.background = 'linear-gradient(135deg, #0a1a05, #1a3a05)';
+  document.querySelector('.premium-bar').style.borderColor = 'var(--green)';
+  document.getElementById('pb-text').textContent = lang === 'uz' ? '✅ Premium faol — barcha funksiyalar ochiq!' : '✅ Premium активен — все функции открыты!';
+  document.getElementById('pb-sub').textContent = lang === 'uz' ? 'Rahmat! Sog\'lom hayot kechiring 💪' : 'Спасибо! Живите здорово 💪';
+  document.getElementById('pb-btn').style.display = 'none';
+  alert(lang === 'uz' ? '⭐ Premium muvaffaqiyatli faollashtirildi!' : '⭐ Premium успешно активирован!');
+  showPage('home');
+}
+
+// INIT
+renderGormon('asosiy');
+renderVitamin('gormon');
+renderSport('yoq');
+renderMeals();
+</script>
+</body>
+</html>
